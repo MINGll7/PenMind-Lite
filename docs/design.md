@@ -48,11 +48,15 @@ python -B -X utf8 -m unittest discover -v -s tests
 node tests/reader.cjs
 ```
 
-浏览器测试直接打开离线示例，在桌面和手机视口检查双向定位、多个区域、缩放、搜索和批注。测试会修改定位、下载文件、重新打开并插页，再核实原稿和批注。写回和冲突检查使用模拟的浏览器文件句柄。附加 `--screenshots` 可重建仓库中的截图。
+浏览器测试先通过本机临时 HTTP 服务验证在线试读、直接下载和带批注副本的离线重开。接着在桌面和手机视口检查双向定位、多个区域、缩放、搜索和批注。测试会修改定位、下载文件、重新打开并插页，再核实原稿和批注。写回和冲突检查使用模拟的浏览器文件句柄。附加 `--screenshots` 可重建仓库中的截图。
+
+## 发布试读页
+
+[发布工作流](../.github/workflows/demo.yml) 在 `main` 上的示例 HTML 或工作流更新时运行，检查手记后只将这一份 HTML 作为 `index.html` 发布到 GitHub Pages。README 的试读链接打开阅读器，[下载链接](https://mingll7.github.io/PenMind-Lite/?download=1) 通过 `?download=1` 触发同源下载。在线批注只保留在当前页面，点「下载 HTML」将修改写进自己的离线副本。
 
 ## 示例原稿
 
-[示例 HTML](../release/PenMind-Lite-示例.html) 第 1 页的演示手稿由内置 ImageGen 生成，图像直接保存在 HTML 中。它有 4 个段落、5 个定位框，其中第一段关联正文和红笔原注。第 2、3 页展示无图笔记的阅读效果。
+[示例 HTML](https://mingll7.github.io/PenMind-Lite/) 第 1 页的演示手稿由内置 ImageGen 生成，图像直接保存在 HTML 中。它有 4 个段落、5 个定位框，其中第一段关联正文和红笔原注。第 2、3 页展示无图笔记的阅读效果。
 
 <details>
 <summary>查看生成演示手稿所用的完整提示词</summary>

@@ -2,20 +2,20 @@
 
 **一本手记，一个 HTML。** 把手写照片或扫描 PDF 交给 Agent，默认保留每页原稿。左边看笔记，右边读正文。点任何已定位的段落或笔迹，另一侧会滚动到对应位置并一起高亮。原稿、正文、定位和批注都保存在同一份文件里。
 
-[下载 Skill 安装包](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/penmind-lite.zip) · [下载单文件示例](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/PenMind-Lite-示例.html) · [查看手机效果](docs/lite-mobile.png)
+[在线试读](https://mingll7.github.io/PenMind-Lite/) · [下载单文件示例](https://mingll7.github.io/PenMind-Lite/?download=1) · [下载 Skill 安装包](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/penmind-lite.zip) · [查看手机效果](docs/lite-mobile.png)
 
 ![PenMind Lite 实际阅读界面，左侧原稿中的「合书复述」和右侧第 02 段同时高亮](docs/lite-preview.png)
 
 ## 先试读
 
-双击下载的[示例 HTML](release/PenMind-Lite-示例.html)。阅读、搜索、定位和批注只需要支持 JavaScript 的浏览器，离线可用。
+**[打开示例 HTML 在线试读](https://mingll7.github.io/PenMind-Lite/)**，无需安装 Skill。想离线看，可以[下载单文件示例](https://mingll7.github.io/PenMind-Lite/?download=1)，双击打开下载的 `PenMind-Lite.html`。如果浏览器没有自动下载，点试读页右上角的「下载 HTML」。
 
 1. 点右侧第 02 段「合书复述」，左侧对应的手写内容会亮起。再点左侧第 ④ 处笔迹，正文会跳到第 04 段。
 2. 点第一段下方的红色手写批注，能看到同一段对应的两处笔迹。放大后可用「切换区域」逐处查看。
-3. 定位有偏差时点「调整定位」，清空旧框后在图上拖动，可连续框选多处。点「确认定位」，再点「保存到原文件」。
-4. 在段落下写一条批注。保存后重开，从「批注」列表找回它。第 2、3 页展示纯文字笔记的布局。
+3. 定位有偏差时点「调整定位」，清空旧框后在图上拖动，可连续框选多处。点「确认定位」。
+4. 在段落下写一条批注。在线试读时点「下载 HTML」保留修改，离线打开手记后可以「保存到原文件」。重新打开保存的文件，从「批注」列表找回它。
 
-窄屏手机上原稿在上、正文在下。可随时隐藏原稿，临时专注阅读正文。
+第 2、3 页展示纯文字笔记的布局。窄屏手机上原稿在上、正文在下。可随时隐藏原稿，临时专注阅读正文。
 
 ## 安装或更新 Skill
 
@@ -47,7 +47,8 @@ Agent 需要 Python 3.9+ 和文件读写能力。文字、JPG 和 PNG 仅需 Pyt
 
 ## 保存和分享
 
-- 修改定位或批注后点「保存到原文件」，首次选择正在阅读的 HTML 并允许写入。若浏览器不支持，下载最新版，核对后再替换旧文件。
+- 在线试读时，批注和定位修改只保留在当前页面，关闭前点「下载 HTML」保存自己的副本。修改不会上传到公共示例。
+- 离线打开 HTML 后，修改定位或批注再点「保存到原文件」，首次选择正在阅读的 HTML 并允许写入。若浏览器不支持，下载最新版，核对后再替换旧文件。
 - 阅读器不加载远程资源。整理时的内容由你选择的 Agent 处理。内嵌原稿会增加文件大小，分享文件也会分享原图、可能保留的照片元数据和已保存的批注。手记没有加密。
 
 ## 仓库内容
