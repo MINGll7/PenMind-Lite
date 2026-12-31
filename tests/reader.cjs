@@ -4,15 +4,58 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const fs=require('node:fs')
+const http=require('node:http')
 const {execFileSync}=require('node:child_process')
 const original=path.resolve('release/PenMind-Lite-示例.html')
 const temp=fs.mkdtempSync(path.resolve('.test-reader-'))
 const cli=(...args)=>JSON.parse(execFileSync('python',['-I','-B','-X','utf8','scripts/notebook.py',...args],{encoding:'utf8'}))
 const target=path.join(temp,'阅读.html')
 const extra=path.join(temp,'extra.txt')
+async function testPreview(browser){
+ const bytes=fs.readFileSync(original)
+ const server=http.createServer((req,res)=>{
+   if(req.url==='/'||req.url==='/?download=1'){
+     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'})
+     res.end(bytes)
+   }else{res.writeHead(404);res.end()}
+ })
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ const url='http://127.0.0.1:'+server.address().port+'/'
+ const p=await browser.newPage({acceptDownloads:true})
+ p.setDefaultTimeout(6000)
+ try{
+   await p.goto(url)
+   assert.equal(await p.locator('#status').textContent(),'在线试读')
+   assert.equal(await p.locator('#save').textContent(),'下载 HTML')
+   await p.locator('.row:nth-child(2) .number').click()
+   assert.equal(await p.locator('.zone.picked').getAttribute('aria-controls'),await p.locator('.row.current').getAttribute('id'))
+   const auto=p.waitForEvent('download')
+   await p.goto(url+'?download=1')
+   const demo=await auto
+   assert.equal(demo.suggestedFilename(),'PenMind-Lite.html')
+   await demo.saveAs(target)
+   assert(fs.readFileSync(target).equals(bytes))
+   await p.locator('.row .add').first().click()
+   await p.locator('#entry').fill('试读时保存的批注')
+   await p.locator('#apply').click()
+   const saved=p.waitForEvent('download')
+   await p.locator('#save').click()
+   await (await saved).saveAs(target)
+   assert.equal(cli('inspect',target).annotations,4)
+   await p.goto(pathToFileURL(target).href)
+   await p.getByText('试读时保存的批注').waitFor()
+   assert.equal(await p.locator('#status').textContent(),'已载入')
+   assert.equal(await p.locator('.zone').count(),5)
+   console.log('PASS online preview, direct HTML download, annotated copy, offline reopen')
+ }finally{
+   await p.close()
+   server.close()
+ }
+}
 async function test(){
  const browser=await chromium.launch({channel:'msedge',headless:true})
  try{
+  await testPreview(browser)
   const p=await browser.newPage({viewport:{width:1500,height:950},acceptDownloads:true})
   const $=q=>p.locator(q)
   const click=q=>$(q).first().click()

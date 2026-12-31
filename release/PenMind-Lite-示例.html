@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JtZJ+Tot6F/JAw17GXwDs7435LyG7yq/o1MKlPcXM64='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4U7bUqRBjf60GJdBVvC8xGP3Av1r0v+DMmnh2dT4VTw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>笔记性 · PenMind Lite</title>
 <style>
@@ -193,7 +193,7 @@ textarea{resize:vertical;padding:12px;width:100%;border:1px solid #bfd1c5;backgr
 <dialog id="about">
   <h2>一本手记，一个文件</h2>
   <p><b>对照原稿</b>　点正文高亮笔迹，点笔迹定位段落。点「调整定位」可清空旧框或在原稿上拖出一个或多个新框。确认后请保存到文件。</p>
-  <p><b>保存修改</b>　编辑批注或调整定位后点「保存到原文件」，第一次请选中正在阅读的 HTML 并允许写入。若当前浏览器不支持，请点下载按钮，保留下载完成的最新版。</p>
+  <p><b>保存修改</b>　在线试读时，点「下载 HTML」保留修改。双击下载的文件离线阅读，编辑后点「保存到原文件」并选中正在阅读的 HTML。若浏览器不支持写回，请下载最新版。</p>
   <p><b>继续追加</b>　先保存修改并关闭页面。把最新的 HTML 和新笔记交给 Agent，告诉它「用 penmind-lite 追加这几页，保留已有批注和定位」。完成后重新打开。</p>
   <p><b>分享之前</b>　文件包含所有页面、已保存的批注和内嵌原稿。它没有加密，也不会自动同步。</p>
   <footer><button class="primary" data-close>知道了</button></footer>
@@ -527,17 +527,27 @@ function sameBook(html){
   try{return JSON.stringify(JSON.parse(parts[1].split(closing,1)[0]))===baseline}
   catch{return false}
 }
+const online=location.protocol==='https:'||location.protocol==='http:';
 function download(){
   if(busy)return;
   const a=el('a');
-  a.href=URL.createObjectURL(new Blob([snapshot().html],{type:'text/html;charset=utf-8'}));
-  a.download=(location.protocol==='file:'?decodeURIComponent(location.pathname.split('/').pop()):'PenMind.html')||'PenMind.html';
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-  tell('已请求下载含原稿、定位和批注的 HTML。确认下载成功后，请用最新版继续追加。当前打开的原文件未被改写。');
+  a.download=(location.protocol==='file:'?decodeURIComponent(location.pathname.split('/').pop()):'PenMind-Lite.html')||'PenMind-Lite.html';
+  if(online&&!dirty){
+    // A same-origin download keeps the published HTML byte-for-byte intact.
+    const url=new URL(location.href);
+    url.searchParams.delete('download');
+    a.href=url.href;
+  }else{
+    a.href=URL.createObjectURL(new Blob([snapshot().html],{type:'text/html;charset=utf-8'}));
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  a.click();
+  tell(online?'下载后双击 HTML 即可离线阅读。若下载未开始，请点右上角的「下载 HTML」。':'已请求下载含原稿、定位和批注的 HTML。确认下载成功后，请用最新版继续追加。当前打开的原文件未被改写。');
 }
-const writable=typeof window.showOpenFilePicker==='function'&&window.isSecureContext;
+const writable=!online&&typeof window.showOpenFilePicker==='function'&&window.isSecureContext;
 if(!writable){
-  $('save').textContent='下载最新版';$('save').title='当前环境不支持直接写回原文件';
+  $('save').textContent=online?'下载 HTML':'下载最新版';
+  $('save').title=online?'下载含原稿、定位和批注的单文件手记':'当前环境不支持直接写回原文件';
   $('download').hidden=true;
 }
 async function save(){
@@ -582,6 +592,12 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target===$('entry')&&(e.ctrlKey||e.metaKey))$('apply').click();
 });
 render();
+if(online){
+  status('在线试读');
+  if(new URLSearchParams(location.search).get('download')==='1'){
+    window.addEventListener('load',download,{once:true});
+  }
+}
 </script>
 </body>
 </html>
