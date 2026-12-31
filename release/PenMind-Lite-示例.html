@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-60bMCOoZc19snJGF/pPuDUNX63fSrtVq6AbtCJXuXW8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>笔记性 · PenMind Lite</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d342e;--green:#116458;--mute:#62736c;--line:#dce3dc;--paper:#fffefa;--leaf:#eef4ef;--rust:#a25027;--serif:"Noto Serif SC","STSong","SimSun",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:5px 9px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:hover{background:#dfeae3;color:#11574c}button:disabled{opacity:.42;cursor:default;background:transparent}
+button:focus-visible,input:focus,textarea:focus{outline:2px solid #448a79;outline-offset:2px}
+svg{vertical-align:middle;flex:none}h1,h2,h3,p{margin:0}
+.primary{background:var(--green);color:white;padding:9px 15px;font-weight:600}.primary:hover{background:#0a4f46;color:white}
+.quiet{border:1px solid #cfdcd3;padding:8px 12px}.danger{color:#a54423}.danger:hover{color:#91351a;background:#ffebdc}
+#rail{width:274px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:26px 19px 16px;background:var(--leaf);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:#0d473f;padding:0 6px 23px}.brand svg{width:34px;height:43px}.brand strong{display:block;font:700 22px/1.2 var(--serif);letter-spacing:2px}
+.brand small{display:block;font:600 10px/1.6 Arial;letter-spacing:2px;margin-top:3px}
+#bookTitle{font-size:17px;padding:18px 5px 12px;border-top:1px solid #d3dfd7}
+.find{display:flex;align-items:center;gap:9px;border:1px solid #cfdcd2;background:var(--paper);border-radius:8px;padding:9px 12px;color:var(--mute)}
+#query{background:none;border:none;outline:none;width:100%;min-width:0;font-size:13px}.find:focus-within{outline:2px solid #549385}
+.tabs{display:flex;gap:20px;border-bottom:1px solid #d4e0d8;margin:12px 3px}
+.tabs button{font-size:13px;padding:9px 0;border-radius:0;color:var(--mute);border-bottom:2px solid transparent}
+.tabs [aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:bold}
+#list{overflow:auto;flex:1}.item{text-align:left;justify-content:flex-start;align-items:baseline;display:flex;gap:12px;padding:11px 9px;width:100%;white-space:normal;line-height:1.55;margin-bottom:4px}
+.item span{flex:1}.item[aria-current]{color:#065549;background:#d6e8dd;font-weight:bold}.item small{font-size:12px;color:var(--mute);font-weight:normal;display:block;margin-top:4px}
+.number{font:13px "Consolas",monospace;color:#73867b}.item[aria-current] .number{color:#126052}
+.foot{padding-top:12px;margin-top:10px;border-top:1px solid #d4e0d8;color:var(--mute);font-size:13px}
+#desk{margin-left:274px}.toolbar{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:15px 3vw;background:var(--paper);position:sticky;top:0;z-index:2}
+.spacer{flex:1}#status{font-size:13px;color:var(--mute)}#status.changed{color:var(--rust);font-weight:bold}#menu{display:none}
+main{max-width:1190px;margin:0 auto;padding:44px clamp(24px,4vw,72px) 60px}
+#source{font-size:13px;color:var(--green);display:flex;align-items:center;gap:10px;letter-spacing:.04em}#source i{height:1px;width:26px;background:#408276}
+#heading{font:700 clamp(26px,2.5vw,38px)/1.5 var(--serif);margin:10px 0 26px;letter-spacing:.015em;text-wrap:balance}
+.row,.labels{display:grid;grid-template-columns:minmax(0, 1.85fr) minmax(240px,1fr);gap:clamp(20px,3.2vw,56px)}
+.labels{font-size:12px;color:var(--mute);letter-spacing:.1em;padding-bottom:10px;border-bottom:1px solid #96afa4}
+.row{padding:25px 0 28px;border-bottom:1px solid var(--line);scroll-margin-top:95px}
+.row:target,.flash{background:#fff9e8;box-shadow:0 0 0 8px #fff9e8}
+h3{font-size:18px;font-weight:600;margin:0 0 9px;display:flex;align-items:baseline;gap:10px}h3 .number{color:var(--rust);font-size:14px}
+.para p{font-size:16px;line-height:2;white-space:pre-wrap;color:#283932}.para p code{font-size:.92em;background:#edf1e9;padding:1px 4px;border-radius:3px}
+.notes{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.card{border-left:3px solid #4b8d80;border-radius:0 7px 7px 0;background:#ecf4f0;padding:8px 13px 13px;width:100%;color:#214941}
+.card[data-kind="AI"]{background:#fbf1e1;border-color:#cc8542;color:#754319}
+.card[data-kind="原注"]{background:#eef0f7;border-color:#8292b1;color:#3a506c}
+.card p{white-space:pre-wrap;line-height:1.8}.card header{display:flex;align-items:center;gap:1px;margin-bottom:5px;font-size:12px}.card header button{padding:5px}
+.add{font-size:13px;color:var(--green);padding:6px 7px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);margin-top:24px}
+dialog{color:var(--ink);background:var(--paper);border:none;border-radius:14px;padding:26px;width:min(475px,92vw);box-shadow:0 24px 80px #183a3033}
+dialog::backdrop{background:#132b2666}dialog h2{font:700 23px var(--serif);margin-bottom:15px}dialog p{margin:12px 0;line-height:1.9}
+dialog footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:18px}
+textarea{resize:vertical;padding:12px;width:100%;border:1px solid #bfd1c5;background:white;border-radius:6px;min-height:150px}
+#context{overflow:hidden;color:var(--mute);max-height:3.8em;font-size:13px}
+#photo{width:min(95vw,1000px)}#photo img{max-width:100%;display:block;margin:auto}
+#message{background:#fff3dd;color:#833d17;padding:12px 3vw;line-height:1.8}
+[hidden]{display:none!important}.empty{color:var(--mute);padding:20px 8px;font-size:13px}
+@media(max-width:1040px){#rail{width:233px;padding-inline:14px}#desk{margin-left:233px}.row,.labels{grid-template-columns:minmax(0,1.6fr) minmax(194px,1fr)}main{padding-inline:24px}}
+@media(max-width:900px){#rail{width:min(310px,86vw);z-index:6;display:none}body.open #rail{display:flex}body.open #shade{display:block;position:fixed;inset:0;background:#10231e77;z-index:5}#desk{margin:0}#menu{display:inline-flex}.toolbar{padding:12px 16px}main{padding-top:28px}}
+@media(max-width:690px){.row{display:block;padding:22px 0}.labels{display:none}#heading{border-bottom:1px solid #96afa4;padding-bottom:20px;margin-bottom:0}
+.notes{margin-top:16px}.toolbar{gap:6px;padding:10px 12px}.toolbar button{padding:8px}.toolbar button span{display:none}#status{font-size:12px}.para p{font-size:15.5px}main{padding-inline:19px}}
+</style>
+</head>
+<body>
+<script id="pm-book" type="application/json">{"format":"penmind-lite/1","id":"df24c4e172dc4e1981b5807858d6001a","title":"阅读与记忆","pages":[{"id":"6ba6a6fff6344155a70933cb2d20eced","title":"怎样把读过的书记下来？","source":"读书手记 · 阅读方法","blocks":[{"id":"9d0e6725d4094eb6a09e82f78680f96b","title":"带着一个问题翻开书","body":"读前先写下最想弄明白的一个问题。这一次，我想知道的是，为什么合上书就想不起刚刚读过的那段话？","notes":[{"id":"5b41ef35b68445b8849836b76a1a64f3","author":"原注","text":"今天先读一节。读完再回来看，能不能回答最开始的问题。"}]},{"id":"f42aef4484d141e5ae7e7e1dde4f6b1c","title":"合书复述","body":"每读完一节，合上书，用自己的话讲一遍。先说**作者想解决什么问题**，再说他给出了什么答案。卡住的地方做个记号，最后再翻回去核对。","notes":[{"id":"931e39dcce864668b1c7097737e8fc3c","author":"AI","text":"可以试试只给自己两分钟。复述时卡住的那一句，正好留作明天的复习题。"}]},{"id":"54cc28b931c44e848e6bb23242f85eed","title":"给观点找个自己的例子","body":"试着把刚读到的观点讲给朋友听。换一件发生在身边的小事，看看不用书里的原话，自己还能不能讲清楚。","notes":[]},{"id":"8a737729b3da4dc38048f540dfacdbc8","title":"留一道题给明天","body":"把今天最难讲清楚的地方写成问题。明天先回忆，再对照原文，看看究竟漏掉了哪一步。","notes":[]}],"fingerprint":"7be2237c0dba2f3df9b4c38842bdcc6da41e4afdc38f23c7ad367d6db44f3bd1"},{"id":"b4837a09fa0c49bebdd54f0ac69e57ac","title":"隔一天，再答一遍","source":"读书手记 · 次日复盘","blocks":[{"id":"9c9d636c14b3471ea9e09cedd28244e8","title":"先不翻书","body":"昨天留的问题是，为什么一段话看着很熟悉，离开书却讲不出来？我先把记得的两个例子写了下来。","notes":[]},{"id":"1ead976bc2bd4152a3c3ee352d9ecf6b","title":"把遗漏写在旁边","body":"原文里有个重要的前提，我第一次复述时把它省略了。今天只需要为这件事加一条批注，昨天的笔记依然留着。","notes":[{"id":"8652cbba379241049aa532661eb7fcfc","author":"原注","text":"以后复述时，最后问自己一句：这句话在什么条件下才成立？"}]}],"fingerprint":"c0290d29aacec571b744ca1730172443563f0b6fb91f41a262b7cd0a92824063"},{"id":"c6aac69c04ab43e4a056d72e635bc9ff","title":"一张小卡片的实验","source":"读书手记 · 一周实践","blocks":[{"id":"9c724c150761488c98561aa6ebdb88b3","title":"正面只写一个问题","body":"卡片正面写一个能用一两句话回答的问题。太大的问题拆成两张。","notes":[]},{"id":"ab3bfe6d84a34720a66d7cb51d0f6956","title":"背面留一个例子","body":"背面用自己的话写答案，再写下一个最小的例子。一周后，把旧卡片拿出来试一次。","notes":[]}],"fingerprint":"a87b1ab7bc42aef3789009485cfddbae8514e038159a6a7003b7d6dc8579e4af"}],"revision":"0105fe5b0149446182a693e79f045e7e"}</script>
+<aside id="rail">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 62"><g fill="#f8cc73" stroke="#174e46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 28h22v19L25 60 14 47z"/><path fill="#ffedcb" d="M14 47h22L25 60z"/><path fill="#174e46" d="M21 55h8l-4 5z"/><path d="M21 30v16m8-16v16"/><rect fill="#f6a995" x="13" y="2" width="24" height="11" rx="5"/><rect x="6" y="7" width="38" height="28" rx="10"/><path d="M3 18h44"/><g fill="#fff9eb"><circle cx="16" cy="18" r="7.5"/><circle cx="34" cy="18" r="7.5"/></g><path d="M16 17v2m18-2v2M21.5 28q3.5 4 7 0" fill="none"/></g></svg><div><strong>笔记性</strong><small>PENMIND LITE</small></div></div>
+  <h2 id="bookTitle"></h2>
+  <label class="find"><span data-icon="search"></span><input id="query" type="search" aria-label="搜索正文与批注" placeholder="搜索正文与批注"></label>
+  <div class="tabs"><button id="pages" aria-pressed="true"></button><button id="annotations" aria-pressed="false"></button></div>
+  <nav id="list" aria-label="手记导航"></nav>
+  <div class="foot"><button id="help"><span data-icon="info"></span>如何保存与追加</button></div>
+</aside>
+<div id="shade"></div>
+<div id="desk">
+  <div class="toolbar">
+    <button id="menu" aria-label="打开目录" title="打开目录" data-icon="menu"></button>
+    <button id="original" class="quiet" hidden><span data-icon="image"></span>原稿</button>
+    <div class="spacer"></div><div id="status" role="status">已载入</div>
+    <button class="primary" id="save" title="选择这份 HTML 并保存批注"><span data-icon="save"></span>保存到原文件</button>
+    <button class="quiet" id="download" aria-label="下载 HTML 副本" title="下载 HTML 副本" data-icon="download"></button>
+  </div>
+  <div id="message" role="alert" hidden></div>
+  <main>
+    <div id="source"></div><h1 id="heading"></h1>
+    <div class="labels"><span>笔记正文</span><span id="noteCount"></span></div>
+    <div id="rows"></div>
+    <div class="pager"><button id="prev">← 上一页</button><span id="position"></span><button id="next">下一页 →</button></div>
+  </main>
+</div>
+<dialog id="edit">
+  <h2 id="editHeading">写批注</h2><p id="context"></p>
+  <textarea id="entry" aria-label="批注内容" placeholder="写下你的想法…" maxlength="16000"></textarea>
+  <footer><button data-close>取消</button><button id="apply" class="primary">添加批注</button></footer>
+</dialog>
+<dialog id="about">
+  <h2>一本手记，一个文件</h2>
+  <p><b>保存批注</b>　编辑后点「保存到原文件」，第一次请选中正在阅读的 HTML 并允许写入。若当前浏览器不支持，请点下载按钮，保留下载完成的最新版。</p>
+  <p><b>继续追加</b>　先保存批注并关闭页面。把最新的 HTML 和新笔记交给 Agent，告诉它「用 penmind-lite 追加这几页，保留已有批注」。完成后重新打开。</p>
+  <p><b>分享之前</b>　文件包含所有页面、已保存的批注和内嵌原稿。它没有加密，也不会自动同步。</p>
+  <footer><button class="primary" data-close>知道了</button></footer>
+</dialog>
+<dialog id="photo"><button data-close>关闭原稿</button><img alt="本页原稿"></dialog>
+<noscript>请启用浏览器的 JavaScript 后打开这份离线手记。</noscript>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pristine = '<!doctype html>\n' + document.documentElement.outerHTML;
+const data = JSON.parse($('pm-book').textContent);
+let baseline = JSON.stringify(data), handle, active = 0, mode = 'pages', dirty = false, pending, busy = false;
+const icons = {
+  menu:'M3 5h18M3 12h18M3 19h18',
+  info:'M12 11v6M12 7v1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  image:'M3 3h18v18H3zM3 17l5-5 3 3 4-4 6 6M7 8h.1',
+  save:'M5 3h11l5 5v13H3V3h2m2 0v6h9V3M7 21v-8h10v8',
+  download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  write:'M5 15l-1 5 5-1L21 7l-5-5zM13 5l5 5',
+  remove:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+  plus:'M12 4v16M4 12h16'
+};
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(k,v);
+  path.setAttribute('d',icons[name]);svg.append(path);return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
+const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
+function button(name,cls,fn,symbol){
+  const n=el('button',cls,symbol?'':name);
+  n.onclick=fn;
+  if(symbol){n.title=name;n.setAttribute('aria-label',name);n.append(icon(symbol))}
+  return n;
+}
+const pad=n=>String(n).padStart(2,'0');
+const key=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+const matches=(text,q)=>key(text).includes(q);
+function tell(text=''){$('message').textContent=text;$('message').hidden=!text}
+function status(text){$('status').textContent=text;$('status').classList.toggle('changed',dirty)}
+function goto(i,anchor){
+  active=i;document.body.classList.remove('open');render();window.scrollTo(0,0);
+  if(anchor){const target=$(anchor);target.scrollIntoView({block:'center'});target.classList.add('flash')}
+}
+function nav(){
+  const q=key($('query').value), list=$('list');list.replaceChildren();
+  $('pages').textContent='目录 '+data.pages.length;
+  $('annotations').textContent='批注 '+data.pages.reduce((n,p)=>n+p.blocks.reduce((a,b)=>a+b.notes.length,0),0);
+  for(const id of ['pages','annotations'])$(id).setAttribute('aria-pressed',String(mode===id));
+  function add(i,text,anchor,sub){
+    const n=button('','item',()=>goto(i,anchor));
+    n.append(el('b','number',pad(i+1)),el('span','',text));
+    if(sub)n.lastChild.append(el('small','',sub));
+    if(i===active&&mode==='pages')n.setAttribute('aria-current','page');
+    list.append(n);
+  }
+  data.pages.forEach((page,i)=>{
+    if(mode==='annotations'){
+      for(const b of page.blocks)for(const note of b.notes){
+        if(matches(note.text,q))add(i,note.text.slice(0,68),'n'+note.id,note.author+' · '+page.title);
+      }
+    }else{
+      const block=q&&page.blocks.find(b=>[b.title,b.body,...b.notes.map(n=>n.text)].some(t=>matches(t,q)));
+      if(!q||block||matches(page.title,q)||matches(page.source,q))add(i,page.title,block?'b'+block.id:null,block?block.title:'');
+    }
+  });
+  if(!list.children.length)list.append(el('p','empty',q?'没有找到匹配内容':'暂无批注，点段落旁的「写批注」开始。'));
+}
+function bodyText(parent,text){
+  for(const part of text.split(/(\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/g)){
+    if(/^\*\*[^*]+\*\*$/.test(part))parent.append(el('strong','',part.slice(2,-2)));
+    else if(/^\x60[^\x60]+\x60$/.test(part))parent.append(el('code','',part.slice(1,-1)));
+    else parent.append(document.createTextNode(part));
+  }
+}
+function render(){
+  const p=data.pages[active];nav();
+  document.title=p.title+' · '+data.title;
+  $('bookTitle').textContent=data.title;
+  $('heading').textContent=p.title;
+  $('source').replaceChildren(el('b','','第 '+pad(active+1)+' 页'));
+  if(p.source)$('source').append(el('i'),document.createTextNode(p.source));
+  $('original').hidden=!p.image;
+  $('noteCount').textContent='页边批注 · '+p.blocks.reduce((a,b)=>a+b.notes.length,0);
+  $('rows').replaceChildren();
+  p.blocks.forEach((b,i)=>{
+    const row=el('section','row'), para=el('div','para'), notes=el('div','notes');
+    row.id='b'+b.id;
+    const heading=el('h3');heading.append(el('span','number',pad(i+1)),document.createTextNode(b.title));
+    const body=el('p');bodyText(body,b.body);
+    para.append(heading,body);
+    for(const n of b.notes){
+      const card=el('div','card');card.id='n'+n.id;card.dataset.kind=n.author;
+      const header=el('header');
+      header.append(el('b','',n.author==='AI'?'AI 建议':n.author==='我'?'我的批注':n.author),el('span','spacer'),
+        button('编辑批注','',()=>edit(b,n),'write'),
+        button('删除批注','danger',()=>{
+          if(!busy&&confirm('删除这条批注？保存到文件后生效。')){
+            b.notes=b.notes.filter(x=>x!==n);changed()
+          }
+        },'remove'));
+      card.append(header,el('p','',n.text));notes.append(card);
+    }
+    const add=button('写批注','add',()=>edit(b));add.prepend(icon('plus'));notes.append(add);
+    row.append(para,notes);$('rows').append(row);
+  });
+  $('prev').disabled=!active;$('next').disabled=active===data.pages.length-1;
+  $('position').textContent=pad(active+1)+' / '+pad(data.pages.length);
+}
+function edit(block,note){
+  if(busy)return;
+  pending={block,note};
+  $('context').textContent=block.title||block.body.slice(0,96);
+  $('editHeading').textContent=note?'编辑批注':'写批注';
+  $('entry').value=note?note.text:'';
+  $('apply').textContent=note?'应用修改':'添加批注';
+  $('edit').showModal();$('entry').focus();
+}
+function uid(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function changed(){
+  dirty=true;status('有未保存的批注');render();
+}
+$('apply').onclick=()=>{
+  const value=$('entry').value.trim();if(!value){$('entry').focus();return}
+  const {block,note}=pending;
+  if(note){
+    if(value===note.text){$('edit').close();return}
+    note.text=value;
+    if(note.author!=='我'&&!note.author.endsWith(' · 我改过'))note.author+=' · 我改过';
+  }else block.notes.push({id:uid(),author:'我',text:value});
+  $('edit').close();changed();
+};
+$('query').oninput=nav;
+for(const id of ['pages','annotations'])$(id).onclick=()=>{mode=id;nav()};
+$('prev').onclick=()=>goto(active-1);$('next').onclick=()=>goto(active+1);
+$('menu').onclick=()=>document.body.classList.add('open');
+$('shade').onclick=()=>document.body.classList.remove('open');
+$('help').onclick=()=>$('about').showModal();
+$('original').onclick=()=>{
+  const src=data.pages[active].image;
+  if(/^data:image\/(?:png|jpeg);base64,/.test(src)){$('photo').querySelector('img').src=src;$('photo').showModal()}
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const marker='<scr'+'ipt id="pm-book" type="application/json">';
+const closing='</scr'+'ipt>';
+function snapshot(){
+  const book={...data,revision:dirty?uid():data.revision};
+  const encoded=JSON.stringify(book).replace(/</g,'\\u003c');
+  const start=pristine.indexOf(marker)+marker.length;
+  const end=pristine.indexOf(closing,start);
+  return {book,html:pristine.slice(0,start)+encoded+pristine.slice(end)};
+}
+function sameBook(html){
+  const parts=html.split(marker);
+  if(parts.length!==2||!parts[1].includes(closing))return false;
+  try{return JSON.stringify(JSON.parse(parts[1].split(closing,1)[0]))===baseline}
+  catch{return false}
+}
+function download(){
+  if(busy)return;
+  const a=el('a');
+  a.href=URL.createObjectURL(new Blob([snapshot().html],{type:'text/html;charset=utf-8'}));
+  a.download=(location.protocol==='file:'?decodeURIComponent(location.pathname.split('/').pop()):'PenMind.html')||'PenMind.html';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  tell('已请求下载含批注的 HTML。确认下载成功后，请用最新版继续追加。当前打开的原文件未被改写。');
+}
+const writable=typeof window.showOpenFilePicker==='function'&&window.isSecureContext;
+if(!writable){
+  $('save').textContent='下载最新版';$('save').title='当前环境不支持直接写回原文件';
+  $('download').hidden=true;
+}
+async function save(){
+  if(busy)return;
+  if(!writable)return download();
+  if(!dirty){tell('没有待保存的修改。要追加笔记，请把这份 HTML 和新笔记交给 Agent。');return}
+  busy=true;$('save').disabled=true;tell();status('正在核对文件…');
+  try{
+    if(!handle){
+      [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'当前手记',accept:{'text/html':['.html']}}]});
+    }
+    const file=await handle.getFile();
+    if(!sameBook(await file.text())){
+      handle=null;status('未写入');
+      tell('这份文件与打开时不同，可能已被 Agent 或其他窗口更新。请勿覆盖新版。可下载当前副本保留批注，再请 Agent 对照两份手记。');return;
+    }
+    if(handle.requestPermission&&await handle.requestPermission({mode:'readwrite'})!=='granted'){
+      throw new Error('permission');
+    }
+    const result=snapshot();
+    const stream=await handle.createWritable();
+    try{
+      const latest=await handle.getFile();
+      if(latest.lastModified!==file.lastModified||latest.size!==file.size||!sameBook(await latest.text()))throw new Error('stale');
+      await stream.write(result.html);await stream.close();
+    }catch(e){try{await stream.abort()}catch{}throw e}
+    if((await (await handle.getFile()).text())!==result.html)throw new Error('verify');
+    data.revision=result.book.revision;baseline=JSON.stringify(data);
+    dirty=false;status('已保存到文件');tell();
+  }catch(e){
+    handle=null;status('尚未确认保存');
+    tell(e.name==='AbortError'?'已取消选择，批注仍在本页。':e.message==='stale'?'原文件刚刚发生变化，已停止写入。请保留此页并核对新版。':'无法确认写入。请点右上角的下载按钮保存 HTML 副本，确认内容后再关闭。');
+  }finally{busy=false;$('save').disabled=false}
+}
+$('save').onclick=save;$('download').onclick=download;
+window.addEventListener('beforeunload',e=>{
+  if(dirty||busy||($('edit').open&&$('entry').value.trim()!==(pending.note?.text||''))){e.preventDefault();e.returnValue=''}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.body.classList.remove('open');
+  if(e.key==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!document.querySelector('dialog[open]'))save()}
+  if(e.key==='Enter'&&e.target===$('entry')&&(e.ctrlKey||e.metaKey))$('apply').click();
+});
+render();
+</script>
+</body>
+</html>

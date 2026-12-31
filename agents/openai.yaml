@@ -1,0 +1,4 @@
+interface:
+  display_name: "笔记性 · PenMind Lite"
+  short_description: "将笔记或手写原稿整理成一份可持续追加、离线批注的 HTML 手记"
+  default_prompt: "用 $penmind-lite 把这些笔记整理成一份 HTML 手记。如果我给了已有的手记，就追加到原文件并保留全部批注。"
