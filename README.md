@@ -1,6 +1,6 @@
 # 笔记性 · PenMind Lite
 
-**一本手记，一个 HTML。** 把手写照片或扫描 PDF 交给 Agent，默认保留每页原稿。左边看笔迹，右边读正文。点任何已定位的段落或笔迹，另一侧会滚动到对应位置并一起高亮。原稿、正文、定位和批注都保存在同一份文件里。
+**一本手记，一个 HTML。** 把手写照片或扫描 PDF 交给 Agent，默认保留每页原稿。左边看笔记，右边读正文。点任何已定位的段落或笔迹，另一侧会滚动到对应位置并一起高亮。原稿、正文、定位和批注都保存在同一份文件里。
 
 [下载 Skill 安装包](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/penmind-lite.zip) · [下载单文件示例](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/PenMind-Lite-示例.html) · [查看手机效果](docs/lite-mobile.png)
 
