@@ -1,48 +1,60 @@
 # 笔记性 · PenMind Lite
 
-**一本手记，一个 HTML。** 把照片、PDF、Markdown 或零散文字交给 Agent，整理成一份能离线阅读、搜索和写批注的手记。下次只要给它这份 HTML 和新笔记，就能继续追加，保留已经保存的批注。
+**一本手记，一个 HTML。** 把手写照片或扫描 PDF 交给 Agent，默认保留每页原稿。左边看笔迹，右边读正文。点任何已定位的段落或笔迹，另一侧会滚动到对应位置并一起高亮。原稿、正文、定位和批注都保存在同一份文件里。
 
-[下载 Skill 安装包](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/penmind-lite.zip) · [打开示例文件页](release/PenMind-Lite-示例.html) · [查看窄屏效果](docs/lite-mobile.png)
+[下载 Skill 安装包](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/penmind-lite.zip) · [下载单文件示例](https://github.com/MINGll7/PenMind-Lite/raw/refs/heads/main/release/PenMind-Lite-示例.html) · [查看手机效果](docs/lite-mobile.png)
 
-![PenMind Lite 阅读界面，左侧是目录，中间是手记，右侧是对应段落的批注](docs/lite-preview.png)
+![PenMind Lite 实际阅读界面，左侧原稿中的「合书复述」和右侧第 02 段同时高亮](docs/lite-preview.png)
 
 ## 先试读
 
-在上方示例文件页点击 **Download raw file**，双击下载的 HTML。试着搜索「合书复述」，在段落旁写一条批注，再点「保存到原文件」。重新打开文件，在左侧「批注」中就能找到它。
+双击下载的[示例 HTML](release/PenMind-Lite-示例.html)。阅读、搜索、定位和批注只需要支持 JavaScript 的浏览器，离线可用。
 
-阅读和批注只需要支持 JavaScript 的浏览器。无需安装 Skill、桌面版或本地服务。
+1. 点右侧第 02 段「合书复述」，左侧对应的手写内容会亮起。再点左侧第 ④ 处笔迹，正文会跳到第 04 段。
+2. 点第一段下方的红色手写批注，能看到同一段对应的两处笔迹。放大后可用「切换区域」逐处查看。
+3. 定位有偏差时点「调整定位」，清空旧框后在图上拖动，可连续框选多处。点「确认定位」，再点「保存到原文件」。
+4. 在段落下写一条批注。保存后重开，从「批注」列表找回它。第 2、3 页展示纯文字笔记的布局。
 
-## 安装 Skill
+窄屏手机上原稿在上、正文在下。可随时隐藏原稿，临时专注阅读正文。
 
-1. 下载并解压 `penmind-lite.zip`，得到 `penmind-lite` 文件夹。
-2. 将整个文件夹放入 Agent 的技能目录。使用 Codex 时，默认路径为 `~/.codex/skills/penmind-lite/`，在 Windows 上对应 `%USERPROFILE%\.codex\skills\penmind-lite\`。确保文件夹内直接包含 `SKILL.md`、`agents`、`assets` 和 `scripts`。
-3. 在能读取笔记的工作区中打开新会话，使用 `$penmind-lite` 发起任务。
+## 安装或更新 Skill
 
-Agent 需要 Python 3.9 或更高版本，无需额外安装 Python 包。手写照片和扫描 PDF 由 Agent 自身的读图或文档能力解析。默认只写入文字，若想保留原稿对照，可要求内嵌 JPG 或 PNG 页图。
+1. 解压 `penmind-lite.zip`，将整个 `penmind-lite` 文件夹放入 Agent 的技能目录。更新时用新版替换旧版技能文件夹，个人手记请另存放。
+2. Codex 默认使用 `~/.codex/skills/penmind-lite/`，在 Windows 上对应 `%USERPROFILE%\.codex\skills\penmind-lite\`。确保目录内直接包含 `SKILL.md`、`agents`、`assets` 和 `scripts`。
+3. 在能读取笔记的工作区打开新会话，输入 `$penmind-lite` 和任务描述。
+
+Agent 需要 Python 3.9+ 和文件读写能力。文字、JPG 和 PNG 仅需 Python 标准库。识别字迹和标注位置依赖 Agent 的读图能力。脚本直接导入 PDF 指定页需要 `pypdfium2` 和 `Pillow`，也可以让 Agent 用已有工具先把所选页转成图片。HTML 只内嵌选中页的图像。
 
 ## 可以这样说
 
 **新建手记**
 
-> 用 $penmind-lite 把这三张照片整理成《阅读与记忆》。保留我的原注，看不清的字标为待确认。
+> 用 $penmind-lite 把这三张手写照片整理成《阅读与记忆》。保留我的原注，看不清的字标为待确认。
 
-**追加或插页**
+位置不确定的段落会显示「待定位 · 框选」，可以直接在原稿上补框。仅提供 Markdown 或文字时使用纯文字布局。若希望舍弃本次新增页的图片，可明确说「这次只保留文字」。
 
-> 用 $penmind-lite 把今天的笔记追加到「阅读与记忆.html」。其中第一张是上次漏拍的，放在原第 2 页后面，其余放到末尾。保留已有批注。
+**继续追加或插页**
 
-追加前先保存批注并关闭旧页面。可操作本地文件的 Agent 能直接更新原路径。如果通过聊天附件传递文件，请下载更新后的 HTML，下一次使用这份最新版。
+> 用 $penmind-lite 把今天的笔记追加到《阅读与记忆.html》。第一张是漏拍的，插在原第 2 页后面，其他放到末尾。保留现有批注和定位。
+
+追加前先保存并关闭旧页面。本地 Agent 可以直接更新原路径。若通过聊天附件传递文件，下载新版替换旧版，下次继续用这一份。
+
+**升级旧的 Lite 手记**
+
+> 用 $penmind-lite 升级这份旧手记。第 2 页缺的原稿在附件里，请为已有段落补上笔迹定位，保留正文和批注。
+
+旧 HTML 自带阅读器，安装新版 Skill 后需要让 Agent 升级旧文件。已内嵌的原图可以直接用于补定位，原先没保存的原稿需要重新提供。[PenMind 桌面版](https://github.com/MINGll7/PenMind) 导出的只读 HTML 需要先转换为 Lite 格式，请保留原件。
 
 ## 保存和分享
 
-- 编辑批注后，点「保存到原文件」并选择正在阅读的 HTML。浏览器无法直接写入时，下载含修改的副本，确认内容后再替换旧版。
-- 阅读器不加载远程资源。整理新稿时，内容由你所选的 Agent 处理。分享 HTML 会一并分享已保存的批注和内嵌原图，文件没有加密。
-- Lite 可以独立使用。[PenMind 桌面版](https://github.com/MINGll7/PenMind) 导出的只读 HTML 需要先转换成 Lite 格式，请保留原件。
+- 修改定位或批注后点「保存到原文件」，首次选择正在阅读的 HTML 并允许写入。若浏览器不支持，下载最新版，核对后再替换旧文件。
+- 阅读器不加载远程资源。整理时的内容由你选择的 Agent 处理。内嵌原稿会增加文件大小，分享文件也会分享原图、可能保留的照片元数据和已保存的批注。手记没有加密。
 
 ## 仓库内容
 
-[Skill 入口](SKILL.md) · [单文件设计与保存规则](docs/design.md) · [读写脚本](scripts/notebook.py) · [阅读器模板](assets/reader.html)
+[Skill 入口](SKILL.md) · [单文件设计和测试](docs/design.md) · [读写脚本](scripts/notebook.py) · [阅读器模板](assets/reader.html)
 
-在仓库根目录可直接检查示例。正常结果为 3 页、3 条批注。
+在仓库根目录检查示例。预期为 3 页、1 张演示原稿、3 条批注，原稿页上 4 段正文均已定位。
 
 ```sh
 python -X utf8 scripts/notebook.py inspect "release/PenMind-Lite-示例.html"

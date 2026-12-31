@@ -1,54 +1,78 @@
 # PenMind Lite · 一本手记，一个 HTML
 
-**第一次把笔记交给 Agent，以后把新笔记和同一份手记交给它。** 阅读、搜索和写批注都在浏览器完成。只有新内容需要 Agent 整理。
+把照片交给 Agent，得到一份可离线读写批注的 HTML。以后只要把这份手记和新笔记一起交给 Agent，就能在原有内容上继续追加。
 
-## 一次完整的使用过程
+## 如何对照原稿
 
-| 场景 | 用户怎么做 | 手记发生什么变化 |
-| --- | --- | --- |
-| 第一次上课 | 「用 $penmind-lite 整理这三张照片，做成《心理学导论》。保留我的原注，读不清的地方标出来。」 | 生成 `心理学导论.html`。默认以文字为主，需要对照时可要求内嵌页图。 |
-| 课后阅读 | 双击文件，在「短时记忆」旁点「写批注」，写下自己的例子，点「保存到原文件」。 | 批注跟着段落保存。左侧「批注」可搜索、定位、修改或删除。 |
-| 第二次上课 | 先保存并关闭网页，再说「用 $penmind-lite 把今天这两页追加到《心理学导论》，保留已有批注。」 | 本地 Agent 在同一路径写回手记。重新打开是五页，原有批注仍在。 |
-| 补上漏拍的一页 | 「把这页插到第 2 页后面。」 | 后面的页码顺延，旧段落和批注仍然配对。 |
-| 发给同学 | 先检查原稿、批注和隐私，再发送这一个文件。 | 对方无需安装 Skill 就能读写批注。双方的副本各自独立。 |
-
-## 界面只保留阅读和批注
-
-![三页读书手记示例，原注和 AI 建议分别显示在段落右侧](lite-preview.png)
+![点击正文第 02 段，左侧对应的手写段落同时高亮](lite-preview.png)
 
 [查看窄屏阅读效果](lite-mobile.png)
 
-- 左侧是书名、搜索、目录和批注列表。搜索覆盖标题、出处、正文及批注，点结果回到段落。
-- 中间按原稿顺序阅读。右侧是段落对应的批注，窄屏时排到正文下方。有内嵌页图才显示「原稿」。
-- 原稿已有的文字标为「原注」，用户自己写的标为「我的批注」。需要 Agent 补充时标为「AI 建议」。改过原注或建议会标明「我改过」。
-- 顶栏显示保存状态和下载入口。浏览器里不提供正文编辑、模型设置、知识图谱或复习队列。追加页、插页由 Agent 完成。
+- 有原稿的页默认左图右文。两边可以独立滚动。窄屏时改为上图下文。纯文字页只显示正文和批注。
+- 点击正文、段号、搜索结果或批注列表中的条目，原图自动定位到对应区域。点击框内笔迹，右边的段落也会滚动和高亮。不同段落的框重叠时可选择目标段。
+- 一段可以对应多个区域，例如正文及旁边的补注。同段的所有框一起高亮，放大后可以逐处切换。选择「适宽」查看细节，点击缩放百分比恢复整页。
+- 「待定位 · 框选」用来补框。「调整定位」可以增补、清空或重新绘制。编辑时可撤销，取消会放弃这次绘制，确认后记得保存到文件。
+- 批注跟随段落。「原注」来自原稿，「AI 建议」来自用户要求 Agent 补充的内容，「我的批注」由读者添加。修改原注或建议后会标明「我改过」。
 
-## 单文件怎样追加
+## 原稿如何跟随段落
 
-HTML 内嵌样式、阅读器和一段不可执行的 JSON 数据。文件本身保存书名、修订号、有序页面、段落和批注。页面可以带压缩过的 JPG 或 PNG。每页、每段和每条批注都有固定 ID，页码只用于显示。
+手记使用 `penmind-lite/1` 数据格式。HTML 自带阅读器、样式和一段不可执行的 JSON。每页、段落和批注都有固定 ID，页码只用于显示。页图以 JPG 或 PNG 数据嵌入 `page.image`，原稿页的每段用 `block.regions` 保存一组矩形。
 
-1. Agent 用 `inspect` 读取当前修订号、总页数和批注总数，无需把整本旧笔记再次交给模型。
-2. Agent 只整理新页，把新增内容传给脚本。程序读取原文件数据，按位置插入新页，保留原有对象。内嵌图片的页按图片字节去重，纯文字页按段落正文去重。不同扫描版本、改写过的文字不保证识别为重复。
-3. 脚本把完整手记写入同目录临时文件，检查原文件有无变化，再替换原路径。正常结束后仍然只有一个 HTML。文件越大，每次保存读写的数据也越多。
-4. 浏览器保存前同样校对手记内容。若其他窗口或 Agent 已更新，停止写回并提示保留当前批注。这里没有多人实时合并功能，请避免同时写入。
+例如一张 1000 × 1400 像素的正向图片，笔迹从 (100, 280) 延伸到 (800, 490)，矩形的宽、高分别为 700 和 210 像素。将横向坐标和宽度除以 1000，纵向坐标和高度除以 1400，得到如下数据。
 
-### 保存的边界
+```json
+{"regions":[{"x":0.1,"y":0.2,"w":0.7,"h":0.15}]}
+```
 
-- **本地 Agent** 有目标文件的读写权限时，可以直接更新同一路径。只有附件收发能力的聊天工具会返回完整的更新文件，用户需要用它替换旧版。
-- **浏览器** 在支持且授权写入时可直接保存。打开后第一次保存，请在选择框里选中正在阅读的 HTML。取消、权限不足或浏览器不支持时，改用下载按钮保存最新版。编辑框里的「添加批注」仅更新当前页，看到「已保存到文件」或确认下载成功后再关闭。参见 [Chrome 文件访问说明](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access) 和 [MDN 浏览器兼容性说明](https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker)。
-- **隐私与备份** 阅读器不加载外部资源，无需服务或 API Key。整理时的上下文由所用 Agent 处理。分享前检查批注、原图和图片元数据。文件不加密，重要手记宜保留独立备份。
-- **适用范围** 每门课、每本书或每个主题一本。长篇扫描稿建议只放文字，必要时选几张关键页图。桌面版旧 HTML 是只读快照，需要先转换成 Lite 格式，保留原件。
+阅读器按实际显示的图片宽高换算，缩放和调整窗口时定位框随图移动。双向点击按段落 ID 关联到这些区域。定位精度取决于 Agent 读图和框选的结果。看不清的字标为「[待确认]」，不能确定位置时保留页图和空框列表，交由读者校正。
 
-## 安装与交付
+新建和追加使用 `--image N FILE` 或 `--pdf N PDF PAGE` 为输入第 N 页提供原稿。其中 PDF 功能按指定页渲染 JPEG，需 `pypdfium2` 和 `Pillow`。可以先用文档工具将 PDF 转为页图。照片和扫描件会让文件变大，用户明确只要文字时可用 `--text-only` 跳过本批次的图片。
 
-把 `penmind-lite.zip` 解压成 `penmind-lite/`，让支持 SKILL.md 的 Agent 安装这个目录。Codex 用户可把整目录放在 `~/.codex/skills/penmind-lite/`，确保其下直接是 `SKILL.md`。打开新的 Agent 会话，输入 `$penmind-lite` 后描述任务。
+## 追加、升级和保存
 
-Agent 端需要 Python 3.9+ 和文件操作能力。识别手写图片或 PDF 需要 Agent 本身能读图、读文档或先取得转写稿。阅读端只需要支持 JavaScript 的浏览器。Skill 内不含独立 OCR 引擎，也不要求安装 PenMind 桌面版。
+1. Agent 用 `inspect` 检查已保存的手记，获取修订号、页数、批注数、原稿页数和待定位段数。只处理本次新增或需补全的页。
+2. `append` 支持指定插页位置。脚本按页图字节或无图页的正文去重。不同扫描版本和改写过的文字可能无法识别为重复。插页后原段落、定位和批注仍然配对。
+3. 旧手记可以通过 `refresh` 换用新阅读器。Agent 用 `inspect --page N` 获取稳定的段落 ID，必要时用 `--export-image` 提取已有页图。`refresh --image N FILE` 给原手记第 N 页补图，`--locations` 按 ID 填入缺失的定位框。两者可一起执行。已有的原图和定位受到保护。参见 [Skill 里的升级步骤](../SKILL.md#给旧手记补图和定位)。
+4. 脚本在写入时检查修订号，将完整手记生成到同目录临时文件，检查目标文件是否有变化后替换原路径。正常结束仍是一份 HTML。原图越多，每次保存读写的数据也越多。
 
-- [Skill 入口](../SKILL.md) 规定内容归属、增量整理和校验流程。
-- [手记脚本](../scripts/notebook.py) 处理创建、检查、去重、插页和追加。
-- [阅读器模板](../assets/reader.html) 生成最终的单文件界面。模板需填入手记数据后使用。
+**浏览器里保存**　确认定位、添加或编辑批注只更新当前页面。首次保存需在选择框中选中正在阅读的 HTML，授权写入。看到「已保存到文件」或确认下载成功再关闭。若文件已被 Agent 或其他窗口更新，阅读器会停止写回，允许下载当前副本保留修改。这里不提供多人实时合并功能。参见 [Chrome 文件访问说明](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access) 和 [MDN 浏览器兼容性说明](https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker)。
 
-## 验收场景
+**分享与隐私**　HTML 自包含，读者无需安装 Python、Skill 或桌面程序。内容由用户选择的 Agent 整理。原图可能保留元数据。文件没有加密，分享前检查原图和批注。重要手记请单独备份。
 
-在两段分别写批注，删除其中一条，保存并重开。追加新稿后，把漏拍的一页插到最前面。按批注文字搜索，应该还能定位到原来的段落，已删除的批注不会复活。再次提交完全相同的新稿，页数不变。用旧页面尝试保存到更新后的文件，写入应当被阻止。
+## 回归测试
+
+在仓库根目录运行。第一条检查原图保留、错误输入、插页、去重、旧手记补图与补框。有 `pypdfium2` 和 `Pillow` 时也会验证多页 PDF 仅嵌入所选页。第二条需要 Node.js、Playwright 和 Edge。
+
+```sh
+python -B -X utf8 -m unittest discover -v -s tests
+node tests/reader.cjs
+```
+
+浏览器测试直接打开离线示例，在桌面和手机视口检查双向定位、多个区域、缩放、搜索和批注。测试会修改定位、下载文件、重新打开并插页，再核实原稿和批注。写回和冲突检查使用模拟的浏览器文件句柄。附加 `--screenshots` 可重建仓库中的截图。
+
+## 示例原稿
+
+[示例 HTML](../release/PenMind-Lite-示例.html) 第 1 页的演示手稿由内置 ImageGen 生成，图像直接保存在 HTML 中。它有 4 个段落、5 个定位框，其中第一段关联正文和红笔原注。第 2、3 页展示无图笔记的阅读效果。
+
+<details>
+<summary>查看生成演示手稿所用的完整提示词</summary>
+
+```text
+A realistic flatbed scan of a single Chinese student's handwritten study note. Portrait sheet aspect ratio 3:4, completely fills frame with warm white subtly textured paper and very faint grey-blue horizontal rules. Straight upright, almost no perspective. No desk or objects, no binding, no border, no shadow. Lively, genuinely hand-penned and highly legible simplified Chinese handwriting in dark navy gel ink, slightly slanted strokes, with blue-green section headings, orange hand drawn underlining on “合书复述”, and one short red pen margin note. Not typeset. Four well separated vertical blocks, left aligned, with generous spacing between blocks, spread evenly all down the page and a small blank bottom margin. Title written larger and underlined in dark navy. Each heading starts with a handwritten circled number. Only write this text, with no added words or dates:
+怎样把读过的书记下来？
+① 带着问题读书
+为什么合上书就想不起刚读过的那段话？
+先读一节，再回答最开始的问题。
+② 合书复述
+用自己的话讲一遍，作者解决了什么问题？
+卡住的地方做个记号，再翻回去核对。
+③ 给观点找个例子
+试着讲给朋友听，换一件身边的小事。
+不用书里的原话，能不能讲清楚？
+④ 留一道题给明天
+把难点写成问题。明天先回忆，
+再对照原文，看看漏掉了哪一步。
+The line 先读一节，再回答最开始的问题。 is a smaller red handwritten annotation below section 1. Fine pen pressure variations, clean, believable study notebook, readable at a small size.
+```
+
+</details>
